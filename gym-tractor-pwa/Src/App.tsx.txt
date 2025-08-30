@@ -1,0 +1,106 @@
+import { useState, useEffect, ChangeEvent } from "react";
+
+interface Exercise {
+  name: string;
+  sets: string;
+  reps: string;
+  weight: string;
+}
+
+interface Workout {
+  title: string;
+  exercises: Exercise[];
+}
+
+function App() {
+  const [workouts, setWorkouts] = useState<Workout[]>(
+    JSON.parse(localStorage.getItem("workouts") || "[]")
+  );
+  const [currentWorkout, setCurrentWorkout] = useState<Workout>({ title: "", exercises: [] });
+  const [exercise, setExercise] = useState<Exercise>({ name: "", sets: "", reps: "", weight: "" });
+
+  // Save workouts to localStorage automatically
+  useEffect(() => {
+    localStorage.setItem("workouts", JSON.stringify(workouts));
+  }, [workouts]);
+
+  const addExercise = () => {
+    if (!exercise.name) return;
+    setCurrentWorkout({
+      ...currentWorkout,
+      exercises: [...currentWorkout.exercises, exercise],
+    });
+    setExercise({ name: "", sets: "", reps: "", weight: "" });
+  };
+
+  const saveWorkout = () => {
+    if (!currentWorkout.title) return;
+    setWorkouts([...workouts, currentWorkout]);
+    setCurrentWorkout({ title: "", exercises: [] });
+  };
+
+  const handleExerciseChange = (field: keyof Exercise, value: string) => {
+    setExercise({ ...exercise, [field]: value });
+  };
+
+  return (
+    <div style={{ padding: "20px", fontFamily: "sans-serif" }}>
+      <h1>Gym Tracker</h1>
+
+      <h2>Create Workout</h2>
+      <input
+        type="text"
+        placeholder="Workout title"
+        value={currentWorkout.title}
+        onChange={(e: ChangeEvent<HTMLInputElement>) =>
+          setCurrentWorkout({ ...currentWorkout, title: e.target.value })
+        }
+      />
+      <div>
+        <input
+          type="text"
+          placeholder="Exercise"
+          value={exercise.name}
+          onChange={(e) => handleExerciseChange("name", e.target.value)}
+        />
+        <input
+          type="number"
+          placeholder="Sets"
+          value={exercise.sets}
+          onChange={(e) => handleExerciseChange("sets", e.target.value)}
+        />
+        <input
+          type="number"
+          placeholder="Reps"
+          value={exercise.reps}
+          onChange={(e) => handleExerciseChange("reps", e.target.value)}
+        />
+        <input
+          type="number"
+          placeholder="Weight (kg)"
+          value={exercise.weight}
+          onChange={(e) => handleExerciseChange("weight", e.target.value)}
+        />
+        <button onClick={addExercise}>Add Exercise</button>
+      </div>
+
+      <button onClick={saveWorkout}>Save Workout</button>
+
+      <h2>Saved Workouts</h2>
+      {workouts.map((w, i) => (
+        <div key={i} style={{ marginBottom: "10px" }}>
+          <strong>{w.title}</strong>
+          <ul>
+            {w.exercises.map((ex, j) => (
+              <li key={j}>
+                {ex.name} – {ex.sets} sets × {ex.reps} reps @ {ex.weight}kg
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default App;
